@@ -8,3 +8,7 @@ mov rdi, [rax]    ; dereferencing the pointer. we dereference rax to load the da
 mov rdi, [rdi]    ; valid
 ```
 
+```asm
+mov rax, [rdi+1]  ; dereferencing with offsets
+```
+
