@@ -20,3 +20,8 @@ mov rdi, [rsp+16]   ; load the first argument pointer (e.g., 1234560) from the s
 mov rdi, [rdi]      ; follow the pointer to read the actual data (e.g., "Hi")
 ```
 
+- pop instruction : pop rdi does two things:
+	- Reads the value at [rsp] into rdi (just like mov rdi, [rsp]).
+	- Adds 8 to rsp, advancing the stack pointer to the next value.
+
+
