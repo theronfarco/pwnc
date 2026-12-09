@@ -4,3 +4,9 @@
 ```asm
 mov rdi, [rsp]    ; rdi = argument count
 ```
+
+- [rsp+8] reads the 8-byte value right after [rsp], [rsp+16] reads the next one after that, and so on.
+- In general, [rsp+N] reads memory at the address rsp+N.
+- Values on the stack, such as numbers or memory addresses, tend to be 8 bytes (64 bits) wide, so consecutive values are 8 bytes apart.
+- But this is mostly convention: in reality, the stack, like any other region of memory, is a contiguous region of individual bytes.
+
