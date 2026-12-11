@@ -1,0 +1,10 @@
+.intel_syntax noprefix
+.global _start
+
+_start:
+        mov rsi, [rsp + 16]
+        mov rdi, 1
+        mov rdx, 1
+        mov rax, 1
+        syscall
+
