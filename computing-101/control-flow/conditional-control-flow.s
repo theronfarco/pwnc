@@ -1,0 +1,18 @@
+.intel_Syntax noprefix
+.global _start
+
+_start:
+        mov rax, [rsp + 16]
+        cmp BYTE PTR [rax], 'p'
+        jne fail
+
+success:
+        mov rdi, 0
+        mov rax, 60
+        syscall
+
+fail:
+        mov rdi, 1
+        mov rax, 60
+        syscall
+

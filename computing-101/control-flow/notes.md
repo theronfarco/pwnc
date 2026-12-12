@@ -25,4 +25,43 @@ When you write setz dil, you're putting a 0 or 1 into just the lowest byte of rd
 
 - `cmp`: it can compare a register with an immediate (`cmp rdi, 42`) or even a memory location with an immediate (`cmp QWORD PTR [rsp], 42`). But it cannot compare two memory locations at once --- at most one operand can be a memory dereference.
 
+## Conditional Control Flow
+
+- Conditional jumps
+	you can tell the CPU to jump to a different part of your code based on the outcome of the `cmp`. The most useful conditional jump for our purposes is `jne` (Jump if Not Equal):
+
+```asm
+cmp BYTE PTR [rax], 'p'
+jne fail
+```
+
+- Under the hood, `jne` checks the Zero Flag (ZF) that `cmp` set: `jne` jumps when ZF = 0 (meaning the subtraction result was non-zero, i.e., the values differed). There's also je (Jump if Equal), which does the opposite: it jumps when the values are equal.
+
+- But what is `fail`? It's a label --- a name you give to a location in your code. Labels don't generate any machine instructions; they just mark a spot that jump instructions can refer to. You define a label by writing its name followed by a colon:
+
+```asm
+fail:
+  mov rdi, 1
+  mov rax, 60
+  syscall
+```
+
+- The assembler resolves the label to an address, so `jne fail` becomes something like `jne <address>` in the actual machine code. You can name labels almost anything (fail, error, done, loop, etc.), but the name should describe what happens at that location.
+
+- With conditional jumps, your programs can now have two different paths of execution:
+```asm
+main:
+  [load and compare]
+  jne fail          ← jump to fail if NOT equal
+
+success:
+  mov rdi, 0
+  mov rax, 60
+  syscall
+
+fail:
+  mov rdi, 1
+  mov rax, 60
+  syscall
+```
 
