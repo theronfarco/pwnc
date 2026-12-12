@@ -65,3 +65,69 @@ fail:
   syscall
 ```
 
+## Conditional Without Conditionals
+
+Jump Table:
+
+A jump table is an array of addresses stored in memory, one for each possible destination (called a case). Instead of comparing the input against every possibility, the program uses the input value as an index into the table, loads the address stored at that position, and jumps to it. This pattern is called a switch.
+
+```asm
+mov    rax, 0                    ; zero out rax
+mov    al, BYTE PTR [rcx]        ; load the character into the low byte of rax
+mov    rax, [rax*8+0x1234000]    ; load a stored address from the jump table at 0x1234000
+jmp    rax                       ; jump to it
+```
+
+- You've seen `dil` (the low byte of `rdi`) before, and `al` is the same idea for `rax`. 
+- Writing to `al` only changes the lowest 8 bits, leaving the rest of `rax` intact. That's why the code first zeros `rax`: it ensures the upper bytes are 0, so after `mov al, [rcx]`, `rax` holds just the character's value (0--255).
+
+- The character's value directly indexes a table of 256 entries (one per possible byte value). 
+- Each entry is an 8 byte address pointing to code for that case. 
+- In this way, the program implements conditional logic without any conditional control flow.
+
+
+
+```bash
+$objdump -d -M intel /challenge/reverse-me
+[...]                                            
+                                                                                              
+0000000000401088 <jump_table>:                                                                
+  401088:       78 10                   js     40109a <jump_table+0x12>                       
+  40108a:       40 00 00                rex add BYTE PTR [rax],al   
+[...]
+```
+
+```
+(gdb) starti
+(gdb) print $rax                                                                              
+$1 = 0                                                                                        
+(gdb) x/a $rax*8+0x401088                                                                     
+0x401088 <jump_table>:  0x401078 <fail>                                                       
+(gdb) x/a 1*8+0x401088                                                                        
+0x401090 <jump_table+8>:        0x401078 <fail>                                               
+(gdb) x/a 2*8+0x401088                                                                        
+0x401098 <jump_table+16>:       0x401078 <fail>                                               
+(gdb) x/256a 0x401088                                                                         
+0x401088 <jump_table>:  0x401078 <fail> 0x401078 <fail>                                       
+0x401098 <jump_table+16>:       0x401078 <fail> 0x401078 <fail>
+[...]
+0x401438 <jump_table+944>:      0x401078 <fail> 0x401078 <fail>                               
+0x401448 <jump_table+960>:      0x401078 <fail> 0x401078 <fail>                               
+0x401458 <jump_table+976>:      0x401013 <success>      0x401078 <fail>                       
+0x401468 <jump_table+992>:      0x401078 <fail> 0x401078 <fail>                               
+0x401478 <jump_table+1008>:     0x401078 <fail> 0x401078 <fail>
+[...]
+```
+
+```python
+>>> 0x401458 - 0x401088
+976
+>>> hex(0x401458 - 0x401088)
+'0x3d0'
+>>> 0x3d0 / 8
+122.0
+>>> chr(122)
+'z'
+```
+
+
